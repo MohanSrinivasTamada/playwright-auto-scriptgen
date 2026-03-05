@@ -1,0 +1,55 @@
+{
+  // Visit https://aka.ms/tsconfig to read more about this file
+  "compilerOptions": {
+    // File Layout
+    // "rootDir": "./src",
+    // "outDir": "./dist",
+
+    // Environment Settings
+    // See also https://aka.ms/tsconfig/module
+    // The project is using native ES modules ("type": "module" in package.json)
+    // and we rely on Node's resolution algorithm.  "nodenext" handles both
+    // ESM and CommonJS packages correctly (Playwright ships ESM packages).
+    "module": "nodenext",
+    "target": "es2022",
+    // include the Node runtime types (process, Buffer, etc.) and the Playwright
+    // test runner types.  Leaving this empty previously meant the compiler
+    // ignored all ambient type definitions, which caused the "cannot find
+    // module"/"cannot find name 'process'" errors you were seeing.
+    "types": ["node", "@playwright/test"],
+      // Use Node-style module resolution; necessary when "module" is set to
+      // "nodenext" or "node16" so that imports like 'commander' and
+      // '@playwright/test' are looked up in node_modules.
+      "moduleResolution": "nodenext",
+    // For nodejs:
+    // "lib": ["esnext"],
+    // "types": ["node"],
+    // and npm install -D @types/node
+
+    // Other Outputs
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+
+    // Stricter Typechecking Options
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+
+    // Style Options
+    // "noImplicitReturns": true,
+    // "noImplicitOverride": true,
+    // "noUnusedLocals": true,
+    // "noUnusedParameters": true,
+    // "noFallthroughCasesInSwitch": true,
+    // "noPropertyAccessFromIndexSignature": true,
+
+    // Recommended Options
+    "strict": true,
+    "jsx": "react-jsx",
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true,
+  }
+}

@@ -1,0 +1,120 @@
+Hey Mohan, great idea for a weekend project! Since you're building toward SDET/Playwright + TS strength for interviews (EPAM-style), a small "AI-assisted testing agent" is perfect for your portfolio. It shows modern skills: Playwright automation, TypeScript, basic AI integration (via LLM APIs), and something trendy like "agentic" testing.
+The goal: Something small enough to finish in 1–2 days (setup Saturday morning → polish + README Sunday evening), runnable locally, demo-able in interviews ("I built a mini AI agent that generates/fixes Playwright tests"), and impressive on GitHub.
+Recommended Small Project: "Playwright Test Generator Agent" (Weekend-Friendly)
+Concept
+A simple CLI tool (Node.js + TypeScript) that:
+
+Takes natural language input (e.g., "Write a test to login to saucedemo.com as standard_user and add backpack to cart")
+Uses an LLM (OpenAI / Grok / free alternative) to generate a Playwright TypeScript test snippet
+Optionally runs the generated test via npx playwright test and shows pass/fail + screenshot on failure
+Saves generated tests to a folder for reuse
+
+This is agent-like (prompt → code gen → execute → feedback loop), but tiny — no complex multi-agent setup, no MCP server needed for weekend scope.
+Why this fits perfectly
+
+Builds on your Playwright/TS learning
+Shows AI + automation combo (hot in 2026 SDET interviews)
+Portfolio gold: Clean TS code, POM basics, CLI, error handling
+Doable in ~8–12 hours total
+
+Tech Stack (Keep it Minimal)
+
+Node.js 20+ & TypeScript
+Playwright (@playwright/test)
+LLM API: Use Groq (fast + free tier with Llama/Mixtral models) or OpenAI if you have credits (gpt-4o-mini is cheap)
+CLI: commander or just process.argv for simplicity
+Optional: dotenv for API keys, chalk for nice console output
+
+Step-by-Step Weekend Plan (Saturday → Sunday)
+Saturday Morning (2–3 hrs) — Setup & Basic CLI
+
+Create repo: mkdir playwright-ai-test-gen && cd playwright-ai-test-gen
+npm init -y && npm pkg set type=module
+npm i typescript @types/node tsx playwright commander dotenv chalk axios (axios for API calls)
+npx tsc --init → set "module": "ESNext", "target": "ES2022", strict true
+Init Playwright: npx playwright init --quiet (adds browsers + config)
+Create src/index.ts with basic CLI:TypeScriptimport { program } from 'commander';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+program
+  .name('ai-test-gen')
+  .description('AI-powered Playwright test generator')
+  .argument('<prompt>', 'Natural language test description')
+  .action(async (prompt: string) => {
+    console.log(`Generating test for: ${prompt}`);
+    // LLM call coming next...
+  });
+
+program.parse();
+Add run script in package.json: "dev": "tsx src/index.ts"
+
+Saturday Afternoon (3–4 hrs) — LLM Integration + Code Generation
+
+Create src/llm.ts to call Groq/OpenAI:TypeScriptimport axios from 'axios';
+
+export async function generateTestCode(prompt: string): Promise<string> {
+  const apiKey = process.env.GROQ_API_KEY; // or OPENAI_API_KEY
+  if (!apiKey) throw new Error('No API key');
+
+  const response = await axios.post(
+    'https://api.groq.com/openai/v1/chat/completions', // or openai endpoint
+    {
+      model: 'llama-3.1-70b-versatile', // fast & good for code
+      messages: [
+        { role: 'system', content: `You are an expert Playwright TypeScript automation engineer.
+Generate clean, typed Playwright test code using @playwright/test.
+Use POM pattern if complex.
+Include imports, test.describe, test, page.goto, locators (prefer getByRole/getByTestId), expect.
+Target site if mentioned, else assume common patterns.
+Output ONLY the .ts code, no explanations.` },
+        { role: 'user', content: `Write a Playwright test for: ${prompt}` }
+      ],
+      temperature: 0.2,
+      max_tokens: 1500
+    },
+    { headers: { Authorization: `Bearer ${apiKey}` } }
+  );
+
+  return response.data.choices[0].message.content.trim();
+}
+Update action: Call generateTestCode(prompt), console.log the code.
+Bonus: Save to file → fs.writeFileSync('generated/test.spec.ts', code);
+
+Saturday Evening / Sunday Morning (2–3 hrs) — Execute + Feedback
+
+Add optional run:TypeScript// After generating...
+const { execSync } = await import('child_process');
+try {
+  execSync('npx playwright test generated/test.spec.ts', { stdio: 'inherit' });
+  console.log('Test passed! 🎉');
+} catch (e) {
+  console.error('Test failed:', e);
+  // Optional: take screenshot via Playwright code if you extend
+}
+Improve prompt engineering: Add examples in system prompt for better output (e.g., login flow on saucedemo).
+
+Sunday Afternoon (2 hrs) — Polish & Publish
+
+Add README.md:
+Project title + GIF/screenshot of CLI output
+Setup instructions (npm install, env var for API key)
+Example: npx tsx src/index.ts "login to https://www.saucedemo.com and verify products page"
+Why built it (tie to SDET skills + AI future)
+
+Add .gitignore, license (MIT)
+Push to GitHub: Clean commits, nice repo name like playwright-ai-test-generator
+Optional extras if time:
+Simple POM template in prompt
+Retry on fail (ask LLM to fix)
+Use playwright codegen output as context (advanced but cool)
+
+
+Quick Alternatives if You Want Even Smaller
+
+Ultra-simple: Just a prompt → code generator script (no execution) — 4–6 hrs total.
+Fork & customize: Start from https://github.com/VoltAgent/ai-agent-examples (with-playwright example) — it's TS-based, small, and browser-agent focused.
+Use existing + extend: Clone https://github.com/twinklejoshi/ai-agent-playwright-typescript-template, add a custom CLI script that uses LLM to generate one test file.
+
+This project will look excellent in interviews — "I integrated AI to speed up test creation with Playwright + TS" is a strong talking point. Get a free Groq API key (groq.com) for fast inference.
